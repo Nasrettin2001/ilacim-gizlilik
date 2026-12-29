@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İlacım: Hesap silme</title>
+<meta name="description" content="İlacım-İlaç Takip hesabınızı ve verilerinizi uygulamadan ya da e-postayla nasıl sileceğiniz.">
+<meta name="color-scheme" content="light dark">
+<!-- Dışarıdan yazı tipi, betik ya da izleyici yüklenmez. Renkler: src/theme/index.ts -->
+<style>
+:root{--bg:#e6effa;--card:#fff;--ink:#10233f;--muted:#43536b;--line:#d3deec;--blue:#1b4fb3;--on-blue:#fff;--sky:linear-gradient(160deg,#ffe2a0,#d5e8fb 70%)}
+@media(prefers-color-scheme:dark){:root{--bg:#10163a;--card:#17244a;--ink:#eef4ff;--muted:#b9c7e2;--line:#33446f;--blue:#9dc1ff;--on-blue:#081330;--sky:linear-gradient(160deg,#2b2868,#1e326c 70%)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--sky);padding:28px 20px 76px}
+header>div,footer{max-width:640px;margin:auto}main{max-width:672px;margin:auto}
+.app{display:flex;align-items:center;gap:12px;font-weight:600}
+.app svg{width:48px;height:48px;flex:none}
+h1{font-size:clamp(30px,8vw,42px);line-height:1.1;letter-spacing:-.02em;margin:26px 0 10px;text-wrap:balance}
+header p{margin:0;font-size:18px;max-width:34em}
+main{padding:0 16px;margin-top:-48px}
+section{background:var(--card);border-radius:22px;padding:22px 20px;margin-bottom:14px}
+h2{font-size:22px;line-height:1.25;margin:0 0 10px}
+p{margin:0 0 12px}section>:last-child{margin-bottom:0}
+ol,ul{margin:0 0 12px;padding-left:1.35em}li{margin:7px 0}
+.mail{display:flex;align-items:center;justify-content:center;min-height:54px;padding:10px 16px;border-radius:15px;background:var(--blue);color:var(--on-blue);font-weight:600;text-decoration:none;text-align:center}
+.mail:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.addr{font-weight:600;overflow-wrap:anywhere;user-select:all}
+.nb{white-space:nowrap}
+.warn{color:var(--muted)}
+h3{font-size:17px;margin:18px 0 4px}
+footer{padding:10px 20px 40px;color:var(--muted);font-size:15px}
+a{color:var(--blue)}a.mail{color:var(--on-blue)}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="app">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#e5392a"/><g transform="rotate(45 22 25)"><rect x="8" y="18" width="29" height="14" rx="7" fill="none" stroke="#fff" stroke-width="2"/><path d="M15 17h7.5v16H15a8 8 0 0 1 0-16z" fill="#fff"/></g><path d="M33 7h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#fff"/></svg>
+    İlacım-İlaç Takip
+  </div>
+  <h1>Hesabınızı ve verilerinizi silin</h1>
+  <p>Uygulamadan hemen silebilir ya da <span class="nb">e-postayla</span> silinmesini isteyebilirsiniz.</p>
+</div></header>
+<main>
+  <section>
+    <h2>Uygulama telefonunuzdaysa</h2>
+    <ol>
+      <li>İlacım’ı açıp hesabınıza girin.</li>
+      <li><b>Profil</b> ekranında en alttaki <b>Hesabımı Sil</b>’e dokunun.</li>
+      <li>Kutuya <b>SİL</b> yazıp <b>Hesabımı kalıcı olarak sil</b>’e dokunun.</li>
+    </ol>
+    <p>Hesabınız hemen silinir.</p>
+  </section>
+  <section>
+    <h2>Uygulamayı kaldırdıysanız</h2>
+    <p>Yeniden yüklemeniz gerekmez. Hesabınızı açtığınız <span class="nb">e-posta</span> adresinden bize yazın:</p>
+    <p><a class="mail" href="mailto:nasrettinaltundag29@gmail.com?subject=%C4%B0lac%C4%B1m%20hesap%20silme%20talebi&amp;body=%C4%B0lac%C4%B1m%20hesab%C4%B1m%C4%B1n%20ve%20verilerimin%20silinmesini%20istiyorum.">Silme talebini e-postayla gönder</a></p>
+    <p>Düğme çalışmazsa adres: <span class="addr">nasrettinaltundag29@gmail.com</span><br>Konu: İlacım hesap silme talebi</p>
+    <p>Hesabın size ait olduğunu doğrulamak için aynı adrese yanıt yazarız. Talebinizi en geç 30 gün içinde tamamlar, size haber veririz.</p>
+    <p class="warn">Şifrenizi ya da sağlık bilgilerinizi yazmayın. Bunları sizden istemeyiz.</p>
+  </section>
+  <section>
+    <h2>Neler silinir, neler kalır</h2>
+    <h3>Kalıcı olarak silinir</h3>
+    <ul>
+      <li><span class="nb">E-posta</span> adresiniz ve giriş bilgileriniz</li>
+      <li>Profiliniz: ad, soyad, cinsiyet, doğum yılı</li>
+      <li>Kişisel ilaçlarınız, hatırlatma saatleriniz ve doz kayıtlarınız</li>
+      <li>Sizden başka üyesi olmayan gruplar ve içindeki ilaçlar</li>
+    </ul>
+    <h3>Başka üyesi olan gruplarda kalır</h3>
+    <ul>
+      <li>Grubun ilaçları ve saatleri, kalan bir üyeye geçer.</li>
+      <li>İşaretlediğiniz dozlar adınız olmadan kalır. Böylece yakınlarınız aynı dozu yanlışlıkla ikinci kez vermez.</li>
+    </ul>
+    <p>Bu kayıtlar, grup silinene kadar durur. Yöneticisi olduğunuz grubun da silinmesini istiyorsanız, hesabınızdan önce <b>Gruplar</b> ekranından grubu silin ya da <span class="nb">e-postanızda</span> belirtin.</p>
+    <p><b>Silme işlemi geri alınamaz.</b></p>
+  </section>
+</main>
+<footer>İlacım-İlaç Takip · Son güncelleme: 30 Aralık 2026</footer>
+</body>
+</html>
