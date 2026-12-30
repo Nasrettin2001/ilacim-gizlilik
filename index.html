@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#6fb3f6">
 <link rel="icon" href="ikon.png">
 <link rel="preload" href="fonts/outfit-700.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/outfit-600.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/outfit-400.woff" as="font" type="font/woff" crossorigin>
 <!-- Dışarıdan yazı tipi, betik ya da izleyici yüklenmez; çerez kullanılmaz.
      Renkler ve çizimler uygulamadan: src/theme/index.ts, src/components/home/ -->
 <script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.className="m"</script>
@@ -59,6 +61,34 @@ h1{font-size:clamp(42px,11.5vw,76px)}
 .take{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:58px;margin-top:12px;border-radius:19px;background:var(--blue);color:#fff;font-weight:600;font-size:19px;transition:transform .14s var(--ease),background .5s}
 [data-s="3"] .take{background:#9dc1ff;color:#081330}
 .try{text-align:center;font-size:16px;margin-top:10px}
+
+/* Uygulamanın içi: kendi kendine dönen, elle de geçilebilen telefon. Betik yoksa ya da hareket
+   kapalıysa dört ekran alt alta durur. */
+.tur{position:relative;background:linear-gradient(#e9f3fe,#cfe5fc);border-radius:40px 40px 0 0;margin-top:-40px;padding:72px 0 104px;overflow:clip;transition:color .4s}
+.tur h2{font-size:clamp(34px,8vw,60px)}.tur h3{margin:0;font-weight:700;letter-spacing:-.015em;line-height:1.15;font-size:clamp(25px,6.4vw,38px)}
+.tur li p{margin-top:8px;font-size:19px;line-height:1.42;max-width:26em}.tur .note{margin-top:10px;font-size:16px}
+.tur ol{list-style:none;padding:0;margin:36px 0 0;display:grid;gap:56px}.tur li img{display:block;width:min(260px,72vw);height:auto;margin:0 auto 18px}
+.tur li{text-align:center}.tur li p{margin-inline:auto}
+.tel,.gk,.kum{display:none}
+@media(min-width:860px){.tur ol{grid-template-columns:1fr 1fr}}
+.m .tur{padding:44px 0 84px}.m .tur .w{position:relative;display:grid;justify-items:center;text-align:center}
+.m .tur ol{margin:18px 0 0;gap:0;width:100%;grid-template-columns:1fr}.m .tur li{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .3s,transform .45s var(--ease),visibility 0s .3s}
+.m .tur li.on{opacity:1;visibility:visible;transform:none;transition-delay:.08s,.08s,0s}.m .tur li img{display:none}
+.m .tel{display:block;position:relative;height:clamp(320px,52vh,600px);height:clamp(320px,52svh,600px);aspect-ratio:520/1010;margin-top:16px;perspective:1400px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.tel:active{cursor:grabbing}
+.m .tel canvas{display:block;width:100%;height:100%;will-change:transform}
+.m .tel::after{content:"";position:absolute;z-index:-1;left:16%;right:16%;bottom:-1%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgb(8 18 44/.42),transparent)}
+.m .gk{display:block;position:absolute;inset:0;background:linear-gradient(#0c1136,#1b1f55 60%,#37327a);opacity:0;transition:opacity .6s}
+.m .tur.koyu{color:#fff}.m .koyu .gk{opacity:1}
+.m .kum{display:flex;align-items:center;justify-content:center;margin-top:10px}
+.kum button{min-width:44px;height:44px;display:grid;place-items:center;border-radius:22px}.kum button:active{transform:scale(.94)}
+.kum .nk{min-width:28px}.nk i{display:block;width:10px;height:10px;border-radius:5px;background:currentColor;opacity:.32;transition:width .35s var(--ease),opacity .3s}
+.nk[aria-current] i{width:38px;opacity:1;background:linear-gradient(90deg,currentColor calc(var(--d,0)*100%),transparent 0),color-mix(in srgb,currentColor 32%,transparent)}
+@media(hover:hover) and (pointer:fine){.kum button:hover{background:rgb(16 35 63/.09)}.koyu .kum button:hover{background:rgb(255 255 255/.14)}}
+@media(min-width:860px){
+ .m .tur .w{grid-template:1fr auto auto auto 1fr/1.1fr .9fr;column-gap:56px;justify-items:start;text-align:left}
+ .m .bas{grid-area:2/1}.m .tur ol{grid-area:3/1;margin-top:36px}.m .kum{grid-area:4/1;margin:22px 0 0 -14px}.m .tel{grid-area:1/2/6/3;justify-self:center;margin:0;height:clamp(440px,80vh,700px);height:clamp(440px,80svh,700px)}
+ .m .tur li{text-align:left}.m .tur li p{margin-inline:0}
+}
 
 /* Özellikler. --p bölümün kaydırma ilerlemesidir (0-1). Betik yoksa ya da
    hareket kapalıysa 1 kalır ve her çizim bitmiş haliyle görünür. */
@@ -148,6 +178,16 @@ footer{position:relative;border-radius:40px 40px 0 0;margin-top:-40px;background
   </div>
 </header>
 <main>
+  <section class="tur" id="tur"><div class="gk" aria-hidden="true"></div><div class="w">
+    <div class="bas"><h2>Uygulamanın içi</h2><p class="note">Ekranlar uygulamadan. Kişi ve ilaçlar örnektir.</p></div>
+    <div class="tel" aria-hidden="true"><canvas id="tel" width="520" height="1010"></canvas></div>
+    <ol>
+      <li><img src="ekran/bugun-4.webp" alt="Bugün ekranı: dört gözlü ilaç kutusu, öğle gözü sırada" width="520" height="1010" loading="lazy"><h3>Sıradaki doz önünüzde</h3><p>Vakti gelen göz çerçeveyle belli olur. Hepsini tek düğmeyle işaretlersiniz.</p></li>
+      <li><img src="ekran/takvim-4.webp" alt="Takvim ekranı: günün dozları ve alınma durumları" width="520" height="1010" loading="lazy"><h3>Aldım mı diye düşünmeyin</h3><p>Hangi ilacı saat kaçta işaretlediğiniz listede yazar.</p></li>
+      <li><img src="ekran/stok-4.webp" alt="Evdeki ilaçlar ekranı: her ilacın adedi ve kaç gün yeteceği" width="520" height="1010" loading="lazy"><h3>Kaç gün yeteceğini görün</h3><p>Yeni kutu alınca adedi tek düğmeyle eklersiniz.</p></li>
+      <li><img src="ekran/gece-4.webp" alt="Bugün ekranının gece görünümü: koyu gökyüzü ve ay" width="520" height="1010" loading="lazy"><h3>Gece ekran da kararır</h3><p>Görünüm gün ışığına göre değişir. Dilerseniz hep açık ya da hep koyu kalır.</p></li>
+    </ol>
+    <div class="kum" id="kum" role="group" aria-label="Uygulama ekranları"><button id="geri" aria-label="Önceki ekran"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="nk" aria-label="Bugün ekranı"><i></i></button><button class="nk" aria-label="Takvim ekranı"><i></i></button><button class="nk" aria-label="Evdeki ilaçlar ekranı"><i></i></button><button class="nk" aria-label="Gece görünümü"><i></i></button><button id="ileri" aria-label="Sonraki ekran"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button><button id="dur"></button></div></div></section>
   <div class="day" id="day">
   <div class="bg" aria-hidden="true"><i></i><i></i><i></i><div class="sun" id="sun"></div></div>
   <section class="f morn"><div class="w">
@@ -252,6 +292,34 @@ if(document.documentElement.className==='m'){
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
  document.querySelectorAll('.more dl,.night ul').forEach(l=>[...l.children].forEach((c,i)=>c.style.setProperty('--i',i%3)));
  document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+
+ // Dönen telefon: 4 ekran x 9 açı. q ekran sırasıdır (0-4, başa sarar); tam sayılar dönüş ucu, .5 ön görünümdür.
+ const tur=$('tur'),tel=document.querySelector('.tel'),cv=$('tel'),cx=cv.getContext('2d'),AD=['bugun','takvim','stok','gece'],li=[...tur.querySelectorAll('li')],nk=[...tur.querySelectorAll('.nk')],N=9,A=24.06,SURE=5200,K={};
+ const kare=(a,i)=>{const k=a+'-'+i;if(!K[k]){const m=K[k]=new Image();m.onload=()=>{m.ok=1;turCiz()};m.src=`ekran/${k}.webp`}return K[k]};
+ const uygun=(a,i)=>{for(let d=0;d<N;d++)for(const j of [i-d,i+d])if(K[a+'-'+j]?.ok)return j;return -1};
+ let q=.12,son='',acik=-1,gorunur=false,oynuyor=true,bekle=0,git=null,tut=null,once=0;
+ const turCiz=()=>{const s=((q%4)+4)%4,k=s|0,u=2*(s-k)-1,y=(k%2?-1:1)*(.35*u+.65*u**3)*A,i=uygun(AD[k],Math.round((y+A)/(2*A)*(N-1))),key=k+'-'+i;
+  if(i>=0){if(key!==son){son=key;cx.clearRect(0,0,520,1010);cx.drawImage(K[AD[k]+'-'+i],0,0)}cv.style.transform=`rotateY(${(y+A-2*A*i/(N-1)).toFixed(2)}deg)`}
+  if(k!==acik){acik=k;li.forEach((l,j)=>l.classList.toggle('on',j===k));nk.forEach((b,j)=>j===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));tur.classList.toggle('koyu',k===3)}
+  nk[k].style.setProperty('--d',(s-k).toFixed(3))};
+ const don=n=>{if(!gorunur){once=0;return}const dt=once?Math.min(50,n-once):0;once=n;
+  if(git){const e=Math.min(1,(n-git.t)/750);q=git.a+(git.b-git.a)*(1-(1-e)**3);if(e===1)git=null;turCiz()}
+  else if(oynuyor&&!tut&&n>bekle&&uygun(AD[((Math.floor(q)+1)%4+4)%4],4)>=0){q+=dt/SURE;turCiz()}
+  requestAnimationFrame(don)};
+ // Elle geçince o ekran önden durur, biraz sonra akış sürer
+ const gec=b=>{const n=performance.now();git={a:q,b,t:n};bekle=n+6000};
+ const sira=()=>Math.floor(git?git.b:q);
+ $('ileri').onclick=()=>gec(sira()+1.5);$('geri').onclick=()=>gec(sira()-.5);nk.forEach((b,j)=>b.onclick=()=>gec(Math.floor(sira()/4)*4+j+.5));
+ const durYaz=()=>{$('dur').setAttribute('aria-label',oynuyor?'Otomatik geçişi durdur':'Otomatik geçişi başlat');$('dur').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${oynuyor?'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z':'M8 4.6v14.8L19.5 12z'}"/></svg>`};
+ $('dur').onclick=()=>{oynuyor=!oynuyor;bekle=0;durYaz()};durYaz();
+ tel.onpointerdown=e=>{if(e.button)return;tut={x:e.clientX,q,t:performance.now()};git=null;tel.setPointerCapture(e.pointerId)};
+ tel.onpointermove=e=>{if(!tut)return;q=tut.q-(e.clientX-tut.x)/tel.clientWidth*.9;turCiz()};
+ tel.onpointerup=tel.onpointercancel=e=>{if(!tut)return;const dx=e.clientX-tut.x,k=Math.floor(tut.q),hiz=e.type==='pointerup'&&Math.abs(dx)>24;tut=null;gec(hiz?k+(dx<0?1.5:-.5):k+.5)};
+ new IntersectionObserver(e=>{const g=e[0].isIntersecting;if(g&&!gorunur){gorunur=true;once=0;requestAnimationFrame(don)}else gorunur=g},{threshold:.25}).observe(tel);
+ turCiz();
+ // Ön görünümler sayfa açılınca, öteki açılar bölüme yaklaşınca iner
+ kare('bugun',4).fetchPriority='high';addEventListener('load',()=>AD.forEach(a=>kare(a,4)));
+ new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();AD.forEach(a=>{for(const d of [0,8,2,6,1,3,5,7])kare(a,d)})},{rootMargin:'0px 0px 60% 0px'}).observe(tur);
 
  // Kaydırma: her bölümün ilerlemesi, gökyüzü geçişi ve güneşin yolu
  const day=$('day'),sun=$('sun'),F=[...document.querySelectorAll('.f')],sky=day.querySelectorAll('.bg i'),c01=v=>Math.max(0,Math.min(1,v));
