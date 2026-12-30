@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İlacım: İlaç hatırlatma ve takip uygulaması</title>
+<meta name="description" content="İlacım; sabah, öğle, akşam ve gece ilaçlarınızı dört gözlü bir kutuda gösterir, vakti gelince hatırlatır.">
+<meta name="theme-color" content="#6fb3f6">
+<link rel="icon" href="ikon.png">
+<link rel="preload" href="fonts/outfit-700.woff" as="font" type="font/woff" crossorigin>
+<!-- Dışarıdan yazı tipi, betik ya da izleyici yüklenmez; çerez kullanılmaz.
+     Renkler ve çizimler uygulamadan: src/theme/index.ts, src/components/home/ -->
+<script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.className="m"</script>
+<style>
+@font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-400.woff) format("woff")}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-600.woff) format("woff")}
+@font-face{font-family:Outfit;font-weight:700;font-display:swap;src:url(fonts/outfit-700.woff) format("woff")}
+:root{--ink:#10233f;--blue:#1b4fb3;--red:#c9231c;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#fff;font:400 18px/1.55 Outfit,system-ui,sans-serif}
+h1,h2,h3,p,ul{margin:0}h1,h2{font-weight:700;letter-spacing:-.025em;line-height:1.06;text-wrap:balance}
+svg{display:block;flex:none}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.w{width:min(1120px,100% - 40px);margin-inline:auto}
+
+/* Açılış: günün saatine göre değişen gökyüzü */
+.hero{position:relative;color:#0b1a30;transition:color .5s;overflow:hidden;isolation:isolate}
+.sky{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .9s}
+.sky:nth-child(1){background:linear-gradient(#ffe3a6,#d6e8f7 45%,#a8d2fb)}
+.sky:nth-child(2){background:linear-gradient(#6fb3f6,#a5d2fc 45%,#e2f1ff)}
+.sky:nth-child(3){background:linear-gradient(#ffcf8c,#ffb08a 45%,#f08f9a)}
+.sky:nth-child(4){background:linear-gradient(#0c1136,#1b1f55 45%,#37327a)}
+.hero[data-s="0"] .sky:nth-child(1),.hero[data-s="1"] .sky:nth-child(2),.hero[data-s="2"] .sky:nth-child(3),.hero[data-s="3"] .sky:nth-child(4){opacity:1}
+.hero[data-s="3"]{color:#fff}
+.top{display:flex;align-items:center;gap:12px;padding:20px 0;font-weight:600;font-size:20px}
+.top img{width:44px;height:44px;border-radius:12px}.top a{margin-left:auto;font-size:17px;min-height:44px;display:flex;align-items:center}
+.open{display:grid;gap:28px;padding:20px 0 56px}
+h1{font-size:clamp(42px,11.5vw,76px)}
+.lead{font-size:20px;line-height:1.45;margin-top:18px;max-width:27em}
+.soon{margin-top:18px;font-weight:600}
+.app{width:100%;max-width:440px;justify-self:center}
+.arc{height:96px;margin-bottom:-8px}.arc svg{width:100%;height:100%;overflow:visible}
+.tray{background:#fff;border-radius:28px;padding:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px;box-shadow:0 20px 34px -18px rgb(8 18 44/.6),inset 0 -4px 0 rgb(16 35 63/.09);transition:background .5s}
+[data-s="3"] .tray{background:#101a3c}
+.cell{position:relative;overflow:hidden;border-radius:20px;padding:11px 12px;min-height:138px;display:flex;flex-direction:column;text-align:left;color:#10233f;transition:transform .14s var(--ease)}
+.cell:active,.take:active{transform:scale(.975)}
+.cell:nth-child(1){background:linear-gradient(#ffe2a0,#d5e8fb)}.cell:nth-child(2){background:linear-gradient(#8fc5fb,#d9ecff)}
+.cell:nth-child(3){background:linear-gradient(#ffc79c,#fbb4b6)}.cell:nth-child(4){background:linear-gradient(#262459,#4a408c);color:#fff}
+.cell b{display:flex;justify-content:space-between;font-weight:600;font-size:17px;line-height:1.3;position:relative;z-index:1}
+.pl{flex:1;display:flex;align-items:center;justify-content:center;gap:5px}
+.ft{font-size:15px;font-weight:600;line-height:1.3;min-height:26px;display:flex;align-items:center;gap:6px;position:relative;z-index:1}
+.tag{background:var(--red);color:#fff;border-radius:12px;padding:3px 10px}
+.now::after{content:"";position:absolute;inset:0;border:3px solid currentColor;border-radius:20px}
+.lid{position:absolute;inset:0;border-radius:20px;border:2px solid rgb(255 255 255/.75);background:linear-gradient(160deg,rgb(255 255 255/.68),rgb(255 255 255/.34) 46%,rgb(255 255 255/.5));transform-origin:50% 0;transform:perspective(420px) rotateX(-96deg);transition:transform .52s var(--ease)}
+.cell:nth-child(4) .lid{background:linear-gradient(160deg,rgb(255 255 255/.24),rgb(255 255 255/.06) 46%,rgb(255 255 255/.13));border-color:rgb(255 255 255/.3)}
+.done .lid{transform:none}.done .pl{opacity:.75}
+.take{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:58px;margin-top:12px;border-radius:19px;background:var(--blue);color:#fff;font-weight:600;font-size:19px;transition:transform .14s var(--ease),background .5s}
+[data-s="3"] .take{background:#9dc1ff;color:#081330}
+.try{text-align:center;font-size:16px;margin-top:10px}
+
+/* Özellikler. --p bölümün kaydırma ilerlemesidir (0-1). Betik yoksa ya da
+   hareket kapalıysa 1 kalır ve her çizim bitmiş haliyle görünür. */
+.day,.more,.night{position:relative;border-radius:40px 40px 0 0;margin-top:-40px;overflow:clip}
+.day{padding-bottom:40px;background:#ffc79c}
+.f{--p:1;position:relative;padding:64px 0}.f .w{display:grid;gap:26px;align-items:center;align-content:center}
+.f h2{font-size:clamp(34px,8vw,60px)}.f p{margin-top:14px;font-size:20px;line-height:1.45;max-width:31em}
+.morn{background:#ffe2a0}.noon{background:#d9ecff}.eve{background:#ffc79c}
+.pic{width:100%;max-width:440px;justify-self:center;overflow:visible}
+.pic text{font:600 19px Outfit,system-ui,sans-serif}
+.st{--k:clamp(0,(var(--p) - var(--a))*var(--v,7),1);opacity:var(--k);transform:translateY(calc((1 - var(--k))*26px))}
+.pop{--k:clamp(0,(var(--p) - var(--a))*9,1);opacity:var(--k);transform-box:fill-box;transform-origin:center;transform:scale(calc(.5 + var(--k)*.5))}
+.out{--k:clamp(0,(var(--p) - var(--a))*12,1);opacity:calc(1 - var(--k));transform-box:fill-box;transform-origin:center;transform:translateY(calc(var(--k)*-34px)) scale(calc(1 - var(--k)*.3))}
+.scan{--k:clamp(0,(var(--p) - .06)*3.4,1);transform:translateY(calc(var(--k)*52px));opacity:clamp(0,(.42 - var(--p))*14,1)}
+.frame{--k:clamp(0,var(--p)*9,1);transform-box:fill-box;transform-origin:center;transform:scale(calc(1.14 - var(--k)*.14))}
+.ship{--k:clamp(0,(var(--p) - .1)*3.4,1);opacity:clamp(0,(.44 - var(--p))*16,1);transform:translate(calc(var(--k)*174px),calc(var(--k)*126px))}
+.sun,.bg{display:none}
+.m .bg{display:block;position:sticky;top:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;overflow:hidden}
+.m .bg i{position:absolute;inset:0}.bg i:nth-child(1){background:linear-gradient(#ffe2a0,#fff1cf)}.bg i:nth-child(2){background:linear-gradient(#8fc5fb,#d9ecff)}.bg i:nth-child(3){background:linear-gradient(#ffcf8c,#ffb08a 55%,#f5a19c)}
+.m .bg i+i{opacity:0;will-change:opacity}
+.m .sun{display:block;position:absolute;left:0;top:0;width:44vmin;height:44vmin;margin:-22vmin;border-radius:50%;background:#ffc42e;box-shadow:0 0 0 5vmin rgb(255 255 255/.24),0 0 0 11vmin rgb(255 255 255/.14);will-change:transform}
+.m .f{background:none}
+@media(min-height:620px){
+ .m .f{height:210vh;height:210svh;padding:0}
+ .m .f .w{position:sticky;top:0;height:100vh;height:100svh;padding-block:20px}
+}
+.more{background:#fff;padding:72px 0 104px}.more h2{font-size:clamp(32px,7vw,46px)}
+.more dl{display:grid;margin:28px 0 0;column-gap:48px}
+.more div>dt{font-weight:600;font-size:20px}.more dd{margin:2px 0 0}.more dl>div{padding:16px 0;border-top:1px solid #d3deec}
+.night{background:linear-gradient(#0c1136,#1b1f55 60%,#2a2766);color:#fff;padding:84px 0 104px}
+.night .w{position:relative}.stars{position:absolute;right:0;top:0;width:70%;height:170px}.moon{width:84px;height:84px;margin-bottom:22px}
+.night h2{font-size:clamp(34px,8vw,54px)}.night ul{padding:0;list-style:none;margin-top:26px;display:grid;gap:18px;font-size:20px;line-height:1.45}
+.night li{display:flex;gap:14px;max-width:36em}.night li>span:first-child{flex:none}.night li svg{margin-top:2px;color:#9dc1ff}
+.links{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:26px;font-weight:600}.links a{min-height:44px;display:flex;align-items:center}
+footer{position:relative;border-radius:40px 40px 0 0;margin-top:-40px;background:#0c1136;color:#dfe7f7;padding:36px 0 44px;font-size:16px}footer p+p{margin-top:12px}footer p{max-width:44em}
+@media(min-width:860px){
+ .open{grid-template-columns:1.1fr .9fr;align-items:center;gap:56px;padding:10px 0 84px}
+ .f .w{grid-template-columns:1fr 1fr;gap:72px}.flip .pic{order:-1}.pic{max-width:520px}.stars{width:44%;height:100%}.moon{position:absolute;right:20px;top:0;width:170px;height:170px;margin:0}
+ .more dl{grid-template-columns:1fr 1fr}
+}
+/* Açılış */
+.hero .open{padding-bottom:96px}
+.cloud{position:absolute;overflow:visible;z-index:-1;width:260px;fill:#fff;opacity:.5;transition:opacity .9s}[data-s="3"] .cloud{opacity:0}
+.c1{top:76px;left:66%;width:170px}.c2{top:50%;left:-70px;width:200px}@media(min-width:860px){.c1{top:13%;left:42%;width:260px}.c2{top:72%;left:8%}}
+.m h1 span{display:inline-block;animation:rise .8s var(--ease) both;animation-delay:calc(var(--i)*70ms)}
+.m .lead,.m .soon,.m .try{animation:rise .8s var(--ease) .34s both}.m .soon{animation-delay:.42s}.m .try{animation-delay:.9s}
+.m .tray{animation:tray .9s var(--ease) .12s both}.m .cell{animation:cell .6s var(--ease) both;animation-delay:calc(.32s + var(--i)*80ms)}
+.m .take{animation:rise .7s var(--ease) .7s both}
+.m .c1{animation:drift 46s ease-in-out infinite alternate}.m .c2{animation:drift 60s ease-in-out infinite alternate-reverse}
+.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+@keyframes tray{from{opacity:0;transform:translateY(60px) scale(.94)}}
+@keyframes cell{from{opacity:0;transform:scale(.8)}}
+@keyframes drift{to{transform:translateX(120px)}}
+/* Görününce gelen satırlar */
+.m .rv{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .7s var(--ease);transition-delay:calc(var(--i,0)*70ms)}
+.m .rv.in{opacity:1;transform:none}
+.m .night li path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .5s .35s}.m .night li.in path{stroke-dashoffset:0}
+.m .moon.rv{transform:translateY(90px);transition-duration:1.1s}.m .moon.rv.in{transform:none}
+.m .stars circle:nth-child(3n){animation:tw 3.4s ease-in-out infinite alternate}.m .stars circle:nth-child(3n+1){animation:tw 4.6s ease-in-out -2s infinite alternate}
+@keyframes tw{to{opacity:.25}}
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero" data-s="0">
+  <div class="sky"></div><div class="sky"></div><div class="sky"></div><div class="sky"></div>
+  <svg class="cloud c1" viewBox="0 0 260 90" aria-hidden="true"><path d="M40 90a32 32 0 0 1 4-64 52 52 0 0 1 96-6 40 40 0 0 1 66 22 25 25 0 0 1 10 48z"/></svg><svg class="cloud c2" viewBox="0 0 260 90" aria-hidden="true"><path d="M40 90a32 32 0 0 1 4-64 52 52 0 0 1 96-6 40 40 0 0 1 66 22 25 25 0 0 1 10 48z"/></svg>
+  <div class="w">
+    <div class="top"><img src="ikon.png" alt="" width="44" height="44">İlacım<a href="#gizlilik">Gizlilik</a></div>
+    <div class="open">
+      <div>
+        <h1><span style="--i:0">Günün</span> <span style="--i:1">ilaçları</span> <span style="--i:2">tek</span> <span style="--i:3">kutuda</span></h1>
+        <p class="lead">Sabah, öğle, akşam ve gece için dört göz. İlacım vakti gelince hatırlatır, siz de aldığınızı işaretlersiniz.</p>
+        <p class="soon">Android sürümü hazırlanıyor, henüz mağazada değil.</p>
+      </div>
+      <div class="app">
+        <div class="arc"><svg viewBox="0 0 360 88" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <path d="M62 92Q180 -58 298 92" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+          <g id="orb"></g></svg></div>
+        <div class="tilt" id="tilt"><div class="tray" id="tray"></div></div>
+        <button class="take" id="take"></button>
+        <p class="try" id="say" role="status">Örnek kutu: düğmeye basın, gün ilerlesin.</p>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="day" id="day">
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i><div class="sun" id="sun"></div></div>
+  <section class="f morn"><div class="w">
+    <div><h2>Kutuyu okutun, yazmayın</h2>
+      <p>Kamerayı ilaç kutusunun barkoduna tutun. Ad, doz ve kutudaki adet forma gelir, siz kontrol edip eklersiniz.</p>
+      <p>Barkod telefonunuzda okunur, internet gerekmez.</p></div>
+    <svg class="pic" viewBox="0 0 440 360" role="img" aria-label="Barkodu okutulan ilaç kutusu; ad, doz ve adet bilgisi geliyor">
+      <path d="M92 96 340 66l26 22-248 32z" fill="#fff"/><path d="M92 96l26 24v126l-26-26z" fill="#a9c2e4"/><path d="M118 120l248-32v124l-248 34z" fill="#f7f8fb"/>
+      <path d="M118 120l248-32v26l-248 33z" fill="#c9231c"/>
+      <g transform="matrix(1 -.133 0 1 0 0)" fill="#10233f"><path d="M240 176h4v56h-4zm8 0h2v56h-2zm6 0h6v56h-6zm10 0h2v56h-2zm6 0h3v56h-3zm8 0h6v56h-6zm9 0h2v56h-2zm7 0h4v56h-4zm8 0h2v56h-2zm5 0h6v56h-6zm10 0h3v56h-3zm7 0h2v56h-2z"/><rect x="138" y="182" width="66" height="9" rx="4.5"/><rect x="138" y="200" width="46" height="9" rx="4.5" opacity=".45"/></g>
+      <g class="frame" fill="none" stroke="#1b4fb3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M56 74V38h36M384 38h36v36M420 238v36h-36M92 274H56v-36"/></g>
+      <g class="scan"><path d="M224 148l134-18" stroke="#c9231c" stroke-width="5" stroke-linecap="round"/></g>
+      <g class="st" style="--a:0.4"><rect x="24" y="300" width="104" height="48" rx="24" fill="#10233f"/><path d="m42 325 7 7 13-15" fill="none" stroke="#8be0bb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="74" y="331" fill="#fff">Ad</text></g><g class="st" style="--a:0.52"><rect x="152" y="300" width="114" height="48" rx="24" fill="#10233f"/><path d="m170 325 7 7 13-15" fill="none" stroke="#8be0bb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="202" y="331" fill="#fff">Doz</text></g><g class="st" style="--a:0.64"><rect x="290" y="300" width="126" height="48" rx="24" fill="#10233f"/><path d="m308 325 7 7 13-15" fill="none" stroke="#8be0bb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="340" y="331" fill="#fff">Adet</text></g>
+    </svg></div></section>
+  <section class="f noon flip"><div class="w">
+    <div><h2>Kutu bitmeden haberiniz olsun</h2>
+      <p>Her işaretlediğiniz doz evdeki adetten düşer. İlaç azalınca uygulama sizi uyarır, eczaneye zamanında gidersiniz.</p></div>
+    <svg class="pic" viewBox="0 0 440 320" role="img" aria-label="On gözlü bir blisterde üç tablet kalmış, uygulama azaldığını haber veriyor">
+      <rect x="20" y="28" width="400" height="194" rx="26" fill="#fff"/><circle cx="68" cy="80" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="68" cy="80" r="18" fill="#dbe4f0"/><circle cx="144" cy="80" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="144" cy="80" r="18" fill="#dbe4f0"/><circle cx="220" cy="80" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="220" cy="80" r="18" fill="#dbe4f0"/><circle cx="296" cy="80" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="296" cy="80" r="18" fill="#dbe4f0"/><circle cx="372" cy="80" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="372" cy="80" r="18" fill="#dbe4f0"/><circle cx="68" cy="170" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="68" cy="170" r="18" fill="#dbe4f0"/><circle cx="144" cy="170" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="144" cy="170" r="18" fill="#dbe4f0"/><circle cx="220" cy="170" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="220" cy="170" r="18" fill="#dbe4f0"/><circle cx="296" cy="170" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="296" cy="170" r="18" fill="#dbe4f0"/><circle cx="372" cy="170" r="27" fill="#eef1f7" stroke="#b6c6dc" stroke-width="2"/><circle cx="372" cy="170" r="18" fill="#dbe4f0"/><g class="out" style="--a:0.080"><circle cx="68" cy="84" r="27" fill="#c2566b"/><circle cx="68" cy="80" r="27" fill="#f38ba0"/><path d="M52 72a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g><g class="out" style="--a:0.155"><circle cx="144" cy="84" r="27" fill="#c2566b"/><circle cx="144" cy="80" r="27" fill="#f38ba0"/><path d="M128 72a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g><g class="out" style="--a:0.230"><circle cx="220" cy="84" r="27" fill="#c2566b"/><circle cx="220" cy="80" r="27" fill="#f38ba0"/><path d="M204 72a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g><g class="out" style="--a:0.305"><circle cx="296" cy="84" r="27" fill="#c2566b"/><circle cx="296" cy="80" r="27" fill="#f38ba0"/><path d="M280 72a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g><g class="out" style="--a:0.380"><circle cx="372" cy="84" r="27" fill="#c2566b"/><circle cx="372" cy="80" r="27" fill="#f38ba0"/><path d="M356 72a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g><g class="out" style="--a:0.455"><circle cx="68" cy="174" r="27" fill="#c2566b"/><circle cx="68" cy="170" r="27" fill="#f38ba0"/><path d="M52 162a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g><g class="out" style="--a:0.530"><circle cx="144" cy="174" r="27" fill="#c2566b"/><circle cx="144" cy="170" r="27" fill="#f38ba0"/><path d="M128 162a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g><g><circle cx="220" cy="174" r="27" fill="#c2566b"/><circle cx="220" cy="170" r="27" fill="#f38ba0"/><path d="M204 162a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g><g><circle cx="296" cy="174" r="27" fill="#c2566b"/><circle cx="296" cy="170" r="27" fill="#f38ba0"/><path d="M280 162a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g><g><circle cx="372" cy="174" r="27" fill="#c2566b"/><circle cx="372" cy="170" r="27" fill="#f38ba0"/><path d="M356 162a19 19 0 0 1 14-10" fill="none" stroke="#ffd3db" stroke-width="5" stroke-linecap="round"/></g>
+      <g class="st" style="--a:.68"><rect x="72" y="248" width="296" height="54" rx="27" fill="#10233f"/><path d="M104 268a9 9 0 0 1 18 0c0 9 4 11 4 12h-26c0-1 4-3 4-12M110 286h6" fill="none" stroke="#ffc42e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text x="142" y="282" fill="#fff">Azalıyor: 3 adet kaldı</text></g>
+    </svg></div></section>
+  <section class="f eve"><div class="w">
+    <div><h2>Yakınınızın ilacını birlikte takip edin</h2>
+      <p>Aile üyelerini davet koduyla aynı gruba ekleyin. Biri dozu işaretleyince herkes görür. Böylece aynı ilacı yanlışlıkla ikinci kez verme riski azalır.</p></div>
+    <svg class="pic" viewBox="0 0 440 280" role="img" aria-label="Bir kişi dozu işaretliyor, gruptaki üç kişi de görüyor">
+      <g fill="none" stroke="#10233f" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"><path d="M92 84Q130 160 172 176M220 78v62M348 84q-38 76-80 92"/></g>
+      <circle cx="80" cy="52" r="42" fill="#1b4fb3"/><g fill="#ffe2c9"><circle cx="80" cy="42" r="14"/><path d="M55 80a25 22 0 0 1 50 0 42 42 0 0 1-50 0z"/></g><circle cx="220" cy="46" r="42" fill="#fff"/><g fill="#8f4700"><circle cx="220" cy="36" r="14"/><path d="M195 74a25 22 0 0 1 50 0 42 42 0 0 1-50 0z"/></g><circle cx="360" cy="52" r="42" fill="#17614a"/><g fill="#ffe2c9"><circle cx="360" cy="42" r="14"/><path d="M335 80a25 22 0 0 1 50 0 42 42 0 0 1-50 0z"/></g>
+      <rect x="146" y="142" width="148" height="126" rx="26" fill="#fff"/>
+      <rect x="155" y="151" width="62" height="51" rx="14" fill="#ffe2a0"/><rect x="223" y="151" width="62" height="51" rx="14" fill="#8fc5fb"/><rect x="155" y="208" width="62" height="51" rx="14" fill="#fbb4b6"/><rect x="223" y="208" width="62" height="51" rx="14" fill="#37327a"/>
+      <g fill="none" stroke="#10233f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m175 177 8 8 15-17"/><path class="pop" style="--a:.4" d="m243 177 8 8 15-17"/></g>
+      <g class="ship"><circle cx="80" cy="52" r="17" fill="#17614a" stroke="#fff" stroke-width="3"/><path d="m73 52 5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g class="pop" style="--a:0.5"><circle cx="112" cy="82" r="17" fill="#17614a" stroke="#fff" stroke-width="3"/><path d="m105 82 5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="pop" style="--a:0.6"><circle cx="252" cy="76" r="17" fill="#17614a" stroke="#fff" stroke-width="3"/><path d="m245 76 5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="pop" style="--a:0.7"><circle cx="392" cy="82" r="17" fill="#17614a" stroke="#fff" stroke-width="3"/><path d="m385 82 5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg></div></section>
+  </div>
+  <section class="more"><div class="w">
+    <h2>Günlük kullanım için düşünüldü</h2>
+    <dl>
+      <div class="rv"><dt>10 dakika sonra yeniden</dt><dd>O an uygun değilseniz hatırlatmayı erteleyin.</dd></div>
+      <div class="rv"><dt>Sesli okuma</dt><dd>Doz ekranı ilaçların adını ve dozunu okur.</dd></div>
+      <div class="rv"><dt>Büyük yazı ve koyu görünüm</dt><dd>Yazıları büyütün. Ekran dilerseniz güne göre koyulaşır.</dd></div>
+      <div class="rv"><dt>Doktora götürülecek rapor</dt><dd>Aldığınız ve kaçırdığınız dozları PDF olarak paylaşın.</dd></div>
+      <div class="rv"><dt>Aynı etken madde uyarısı</dt><dd>Eklediğiniz ilaç, kullandığınız biriyle aynı etken maddeyi içeriyorsa uyarır. Her durumu yakalamayabilir.</dd></div>
+      <div class="rv"><dt>Acil durum kişileri</dt><dd>Yakınlarınızı doz ekranından arayın.</dd></div>
+    </dl></div></section>
+  <section class="night" id="gizlilik"><svg class="stars" id="stars" aria-hidden="true"></svg><div class="w">
+    <svg class="moon rv" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#f3efdc"/><circle cx="66" cy="38" r="11" fill="#d3cdb6"/><circle cx="36" cy="64" r="8" fill="#d3cdb6"/><circle cx="38" cy="32" r="5" fill="#d3cdb6"/></svg>
+    <h2>İlaç bilgisi özeldir</h2>
+    <ul id="priv">
+      <li>Bilgileriniz reklam için kullanılmaz ve satılmaz.</li>
+      <li>İlaçlarınızı, aynı grupta olduğunuz kişiler dışında başka kullanıcılar göremez.</li>
+      <li>Hesabınızı ve kişisel verilerinizi uygulamadan kalıcı olarak silebilirsiniz.</li>
+      <li>Bu site çerez kullanmaz, sizi izlemez.</li>
+    </ul>
+    <div class="links"><a href="gizlilik.html">Gizlilik politikası</a><a href="hesap-silme.html">Hesap silme</a></div>
+  </div></section>
+</main>
+<footer><div class="w">
+  <p>İlacım tıbbi tavsiye vermez, doktorunuzun ve eczacınızın yerini tutmaz. İlaç değişikliklerini her zaman onlara danışın.</p>
+  <p>İlaç adları ve barkodlar TİTCK’nın yayımladığı ruhsatlı ürün listesinden alınmıştır. İlacım, TİTCK’nın ya da Sağlık Bakanlığı’nın resmî uygulaması değildir.</p>
+  <p>İletişim: <a href="mailto:nasrettinaltundag29@gmail.com">nasrettinaltundag29@gmail.com</a></p>
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const P={
+ hap:'<ellipse cx="24" cy="26" rx="19" ry="12" fill="#b3b8c8"/><ellipse cx="24" cy="23" rx="19" ry="12" fill="#f7f8fb" stroke="#9ba1b3"/><path d="M24 12v22" stroke="#9ba1b3" stroke-width="2"/>',
+ kapsul:'<g transform="rotate(-35 24 24)"><rect x="4" y="15" width="40" height="18" rx="9" fill="#f6c945"/><path d="M24 15h11a9 9 0 0 1 0 18H24z" fill="#2f7f86"/><path d="M11 19h10" stroke="#fff3c0" stroke-width="3" stroke-linecap="round"/></g>',
+ surup:'<rect x="17" y="3" width="14" height="10" rx="3" fill="#eef1f7" stroke="#9ba1b3"/><path d="M14 13h20l3 6v21a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4V19z" fill="#a8442f"/><path d="M14 13h6l-3 6v25h-2a4 4 0 0 1-4-4V19z" fill="#c96a52"/><rect x="14" y="24" width="20" height="12" fill="#fff6e2"/>'};
+const tick='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const S=[['Sabah','08:00',['hap','kapsul'],.12],['Öğle','13:00',['hap','surup'],.5],['Akşam','19:00',['kapsul'],.9],['Gece','22:00',['hap'],.34]];
+const h=new Date().getHours();
+let cur=h<11?0:h<16?1:h<20?2:3,done=S.map((_,i)=>i<cur),t=S[cur][3],raf;
+
+$('tray').innerHTML=S.map(([n,z,p],i)=>`<button class="cell" data-i="${i}" style="--i:${i}"><b>${n}<span>${z}</span></b><span class="pl">${p.map(k=>`<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">${P[k]}</svg>`).join('')}</span><span class="lid"></span><span class="ft"></span></button>`).join('');
+const cells=[...$('tray').children];
+
+const orb=()=>{const x=62+236*t,y=92-300*t*(1-t);
+ $('orb').innerHTML=cur<3?`<circle cx="${x}" cy="${y}" r="25" fill="#fff" fill-opacity=".38"/><circle cx="${x}" cy="${y}" r="17" fill="#ffc42e"/>`
+ :[[60,8,1.6],[118,66,1.3],[238,58,1.8],[312,10,1.4]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff"/>`).join('')+`<circle cx="${x}" cy="${y}" r="16" fill="#f3efdc"/><circle cx="${x+5}" cy="${y-4}" r="3.6" fill="#d3cdb6"/><circle cx="${x-5}" cy="${y+5}" r="2.6" fill="#d3cdb6"/>`};
+const move=()=>{cancelAnimationFrame(raf);const a=t,b=S[cur][3],t0=performance.now();
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||cur===3){t=b;return orb()}
+ const f=n=>{const k=Math.min(1,(n-t0)/900);t=a+(b-a)*(1-(1-k)**3);orb();if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+const paint=()=>{const all=done.every(Boolean);$('hero').dataset.s=cur;
+ cells.forEach((c,i)=>{c.classList.toggle('done',done[i]);c.classList.toggle('now',i===cur&&!done[i]);const n=S[i][2].length;
+  c.lastChild.innerHTML=done[i]?tick+'Alındı':i===cur?`<span class="tag">Şimdi</span>${n} ilaç`:`${n} ilaç bekliyor`});
+ $('take').innerHTML=all?'Günü baştan başlat':done[cur]?`${S[cur][0]} dozunu geri al`:`${tick}${S[cur][0]} ilaçlarını aldım`};
+
+$('take').onclick=()=>{
+ if(done.every(Boolean)){done=S.map(()=>false);cur=0;$('say').textContent='Yeni gün başladı.'}
+ else if(done[cur]){done[cur]=false;$('say').textContent=`${S[cur][0]} dozu geri alındı.`}
+ else{done[cur]=true;const n=done.indexOf(false),old=S[cur][0];if(n>=0)cur=n;$('say').textContent=n<0?'Bugünkü ilaçlar tamam.':`${old} tamam. Sıradaki hatırlatma ${S[n][1]}.`}
+ paint();move()};
+$('tray').onclick=e=>{const b=e.target.closest('.cell');if(b){cur=+b.dataset.i;paint();move()}};
+paint();orb();
+
+document.querySelectorAll('#priv li').forEach(l=>{l.className='rv';l.innerHTML=`<span>${tick}</span><span>${l.innerHTML}</span>`});
+$('stars').innerHTML=[...Array(34)].map((_,i)=>`<circle cx="${(i*61.8)%100}%" cy="${(i*37.3+7)%100}%" r="${1+i%3*.5}" fill="#fff" opacity=".8"/>`).join('');
+
+if(document.documentElement.className==='m'){
+ // Güneş açılışta ufuktan bulunduğu yere yükselir
+ t=cur===3?t:0;orb();setTimeout(move,350);
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+ document.querySelectorAll('.more dl,.night ul').forEach(l=>[...l.children].forEach((c,i)=>c.style.setProperty('--i',i%3)));
+ document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+
+ // Kaydırma: her bölümün ilerlemesi, gökyüzü geçişi ve güneşin yolu
+ const day=$('day'),sun=$('sun'),F=[...document.querySelectorAll('.f')],sky=day.querySelectorAll('.bg i'),c01=v=>Math.max(0,Math.min(1,v));
+ const now=F.map(()=>-1);let dayNow=-1,queued=0;
+ const frame=()=>{queued=0;const H=innerHeight,W=document.documentElement.clientWidth;let busy=false;
+  const ease=(a,b)=>{if(a<0||Math.abs(b-a)<.0015)return b;busy=true;return a+(b-a)*.16};
+  const rs=F.map(f=>f.getBoundingClientRect()),d=day.getBoundingClientRect();
+  rs.forEach((r,i)=>{const pin=r.height>H*1.5,goal=c01(pin?-r.top/(r.height-H)*1.15:(H*.85-r.top)/(H*.8)),v=ease(now[i],goal);
+   if(v!==now[i]){now[i]=v;F[i].style.setProperty('--p',v.toFixed(4))}
+   if(i)sky[i].style.opacity=c01((H*.85-r.top)/(H*.7))});
+  const v=ease(dayNow,c01(-d.top/(d.height-H)));
+  if(v!==dayNow){dayNow=v;sun.style.transform=`translate(${W*(.04+.92*v)}px,${H*(.92-3.2*v*(1-v))}px)`}
+  if(busy)ask()};
+ const ask=()=>{queued||=requestAnimationFrame(frame)};
+ addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);frame();
+
+ // Fare ile hafif eğim; dokunmatikte yok
+ if(matchMedia('(hover:hover) and (pointer:fine)').matches){const T=$('tilt'),h=$('hero');let x=0,y=0,gx=0,gy=0,q=0;
+  const go=()=>{x+=(gx-x)*.12;y+=(gy-y)*.12;T.style.setProperty('--ry',x.toFixed(2)+'deg');T.style.setProperty('--rx',y.toFixed(2)+'deg');q=Math.abs(gx-x)+Math.abs(gy-y)>.02?requestAnimationFrame(go):0};
+  h.onpointermove=e=>{gx=(e.clientX/innerWidth-.5)*9;gy=-(e.clientY/innerHeight-.5)*7;q||=requestAnimationFrame(go)};
+  h.onpointerleave=()=>{gx=gy=0;q||=requestAnimationFrame(go)}}
+}
+}
+</script>
+</body>
+</html>

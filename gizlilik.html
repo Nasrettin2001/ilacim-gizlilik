@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İlacım: Gizlilik politikası</title>
+<meta name="description" content="İlacım-İlaç Takip hangi bilgileri saklar, nereye gönderir ve nasıl silersiniz.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="ikon.png">
+<style>
+@font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-400.woff) format("woff")}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-600.woff) format("woff")}
+@font-face{font-family:Outfit;font-weight:700;font-display:swap;src:url(fonts/outfit-700.woff) format("woff")}
+:root{--bg:#fff;--ink:#10233f;--muted:#43536b;--line:#d3deec;--link:#1b4fb3;--sky:linear-gradient(#6fb3f6,#d9ecff);--box:#e9f0fb}
+@media(prefers-color-scheme:dark){:root{--bg:#10163a;--ink:#eef4ff;--muted:#b9c7e2;--line:#33446f;--link:#9dc1ff;--sky:linear-gradient(#0c1136,#37327a);--box:#17244a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 Outfit,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.w{width:min(720px,100% - 40px);margin-inline:auto}
+header{background:var(--sky);padding-bottom:40px}
+.top{display:inline-flex;align-items:center;gap:12px;padding:20px 0;font-weight:600;font-size:20px;color:inherit;text-decoration:none}
+.top img{border-radius:12px}
+h1,h2{letter-spacing:-.02em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(38px,9vw,56px);margin:16px 0 8px}header p{margin:0}
+h2{font-size:26px;margin:40px 0 10px}p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:1.2em}li{margin:7px 0}b{font-weight:600}
+.sum{background:var(--box);border-radius:22px;padding:20px 22px;margin-top:32px}.sum>:last-child{margin-bottom:0}
+dl{margin:0 0 14px}dl>div{padding:12px 0;border-top:1px solid var(--line)}dt{font-weight:600}dd{margin:0}
+a{color:var(--link);text-underline-offset:4px}.top:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+footer{color:var(--muted);border-top:1px solid var(--line);margin-top:44px;padding:24px 0 44px;font-size:16px}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="top" href="./"><img src="ikon.png" alt="" width="44" height="44">İlacım</a>
+<h1>Gizlilik politikası</h1><p>Son güncelleme: 30 Aralık 2026</p></div></header>
+<main class="w">
+  <div class="sum"><p><b>Kısaca:</b> Bilgileriniz ilaç takibi için kullanılır, satılmaz ve reklam için kullanılmaz. İstediğiniz zaman hesabınızı silebilirsiniz.</p></div>
+
+  <h2>Sakladığımız bilgiler</h2>
+  <dl>
+    <div><dt>Hesap</dt><dd>E-posta adresiniz ve giriş bilgileriniz</dd></div>
+    <div><dt>Profil</dt><dd>Adınız ve seçtiğiniz avatar. İsterseniz cinsiyetiniz ve doğum yılınız</dd></div>
+    <div><dt>İlaçlar</dt><dd>İlaç adı, doz, kullanım saatleri, notlar, evdeki adet; aldığınız ve atladığınız dozlar</dd></div>
+    <div><dt>Gruplar</dt><dd>Üyesi olduğunuz gruplar ve gruptaki rolünüz</dd></div>
+    <div><dt>Acil durum kişileri</dt><dd>Eklediğiniz kişilerin adı ve telefonu. Eklemeden önce o kişilerin iznini alın.</dd></div>
+  </dl>
+  <p>İlaç bilgileri sağlık verisidir. Bunları reklam, profil çıkarma ya da satış için kullanmayız.</p>
+
+  <h2>Ne için kullanıyoruz</h2>
+  <ul>
+    <li>Hesabınızı açmak ve korumak</li>
+    <li>İlaç ve stok hatırlatmaları göstermek</li>
+    <li>Takviminizi ve uyum raporunuzu hazırlamak</li>
+    <li>Dozları aynı gruptaki kişilerle paylaşmak</li>
+  </ul>
+
+  <h2>Kimler görebilir</h2>
+  <p>Kişisel ilaçlarınızı diğer kullanıcılar göremez. Bir gruptaki ilaçları ve doz kayıtlarını o grubun üyeleri görür. Profil adınız ve avatarınız da grup üyelerine görünür.</p>
+
+  <h2>Bilgiler nereye gider</h2>
+  <dl>
+    <div><dt>Supabase</dt><dd>Hesabınız ve kayıtlarınız İrlanda’daki sunucularda saklanır. Bağlantı şifrelidir.</dd></div>
+    <div><dt>ocr.space</dt><dd>Yalnızca ilaç adını kutunun fotoğrafından okuttuğunuzda, fotoğraf yazının okunması için yurt dışındaki bu hizmete gönderilir. Biz fotoğrafı saklamayız. Bu özelliği kullanmazsanız fotoğraf gönderilmez.</dd></div>
+    <div><dt>DiceBear</dt><dd>Avatar resimleri bu hizmetten yüklenir. Seçilen avatarın adı ve telefonunuzun IP adresi hizmete ulaşır; adınız ve ilaçlarınız gönderilmez.</dd></div>
+  </dl>
+  <p>Barkod ve karekod yalnızca telefonunuzda okunur. Hatırlatmalar da telefonunuzda kurulur.</p>
+
+  <h2>Ne kadar saklıyoruz</h2>
+  <p>Bilgileriniz hesabınız açık olduğu sürece durur. Hesabınızı uygulamada <b>Profil &gt; Hesabımı Sil</b> bölümünden silebilirsiniz. Uygulamayı kaldırdıysanız <a href="hesap-silme.html">hesap silme sayfasındaki</a> adımları izleyin.</p>
+  <p>Başka üyesi olan gruplardaki ilaçlar ve dozlar grupta kalır, doz kayıtlarından adınız çıkarılır.</p>
+
+  <h2>Haklarınız</h2>
+  <p>KVKK’nın 11. maddesine göre şunları isteyebilirsiniz:</p>
+  <ul>
+    <li>Bilgilerinizin işlenip işlenmediğini ve kimlere aktarıldığını öğrenmek</li>
+    <li>Yanlış bilgilerin düzeltilmesini</li>
+    <li>Bilgilerinizin silinmesini</li>
+    <li>İşlemeye itiraz etmek</li>
+  </ul>
+  <p>Talebinizi en geç 30 gün içinde yanıtlarız.</p>
+
+  <h2>Bu internet sitesi</h2>
+  <p>Site çerez ve ziyaretçi takibi kullanmaz. Sayfalar GitHub Pages’te durur; GitHub, güvenlik için ziyaretçilerin IP adresini kaydedebilir.</p>
+
+  <h2>İletişim</h2>
+  <p>Veri sorumlusu: Nasrettin Altundağ (İlacım-İlaç Takip)<br><a href="mailto:nasrettinaltundag29@gmail.com">nasrettinaltundag29@gmail.com</a></p>
+</main>
+<footer><div class="w">İlacım-İlaç Takip · <a href="./">Ana sayfa</a> · <a href="hesap-silme.html">Hesap silme</a></div></footer>
+</body>
+</html>
